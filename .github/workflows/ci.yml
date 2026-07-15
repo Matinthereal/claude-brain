@@ -28,7 +28,7 @@ jobs:
 
       - name: Validate JSON
         run: |
-          for f in claude/settings.json claude/settings.local.json.example mcp/exa.json; do
+          for f in claude/settings.json claude/settings.plugins.json claude/settings.local.json.example mcp/exa.json; do
             python3 -m json.tool "$f" >/dev/null && echo "ok: $f"
           done
 

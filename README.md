@@ -129,11 +129,33 @@ Days later, on a different machine, `/brain` reconstructs all of that in five li
   you install the optional plugins (below), add their commands to the routing paths.
 - **Add skills.** Drop a new folder under `~/brain/.claude/skills/<name>/SKILL.md`.
 
-## Optional dependencies
+## Optional extras (the full experience)
 
-This repo ships only original config. For the fuller experience, install the plugins listed
-in [`docs/dependencies.md`](docs/dependencies.md) (planning/TDD/review workflows, document
-skills, structured project workflow) and the MCP servers in [`mcp/`](mcp/). None are required.
+The installer **offers** two opt-ins — it never installs third-party code silently:
+
+- **The plugin bundle** — [everything-claude-code](https://github.com/worldflowai/everything-claude-code)
+  (`/plan`, `/tdd`, `/code-review`, `/e2e` + specialist agents) and Anthropic's
+  [document-skills](https://github.com/anthropics/skills) (.docx/.pptx/.xlsx/.pdf). Saying yes
+  ships a settings variant that has Claude Code fetch them from their own marketplaces.
+- **GSD** — the structured `/gsd-*` plan→execute→verify project workflow
+  (`npx get-shit-done-cc`).
+
+Say no to both and everything still works — the router just skips those paths. Force choices
+non-interactively with `CLAUDE_BRAIN_PLUGINS=1|0` and `CLAUDE_BRAIN_GSD=1|0`. Details and
+trust notes: [`docs/dependencies.md`](docs/dependencies.md); MCP servers: [`mcp/`](mcp/).
+
+## Using it with other AI coding agents
+
+The brain vault is agent-agnostic: plain Markdown + git, no Claude-specific format. For
+agents that read [`AGENTS.md`](https://agents.md) instead of `CLAUDE.md`:
+
+```bash
+ln -s CLAUDE.md ~/brain/AGENTS.md
+```
+
+The skills/hooks are Claude Code-specific, but the conventions (`MEMORY.md` index, MOCs,
+ADRs, debug notes, the checkpoint ritual) work with any agent that can read files — point it
+at `~/brain/CLAUDE.md` and ask it to follow the rules.
 
 ## Learn the philosophy
 

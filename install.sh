@@ -11,6 +11,13 @@
 #
 # Overrides:  CLAUDE_DIR=... BRAIN_DIR=... BACKUP_BASE=... ./install.sh
 #
+# Optional extras (each prompted interactively; force with env vars):
+#   CLAUDE_BRAIN_PLUGINS=1|0   enable the third-party plugin bundle in settings.json
+#                              (everything-claude-code + document-skills — fetched by
+#                              Claude Code from their own GitHub marketplaces)
+#   CLAUDE_BRAIN_GSD=1|0       install the GSD project workflow (npx get-shit-done-cc)
+# Non-interactive runs (CI, curl|bash) default to NO for both.
+#
 set -euo pipefail
 
 # --- resolve paths ----------------------------------------------------------
@@ -23,6 +30,17 @@ BACKUP_ROOT="$BACKUP_BASE/$STAMP"
 
 say() { printf '  %s\n' "$*"; }
 hdr() { printf '\n\033[1m%s\033[0m\n' "$*"; }
+
+# ask <question> — returns 0 on yes. Only prompts on a TTY; otherwise defaults to no.
+ask() {
+  local q="$1" reply
+  if [ -t 0 ]; then
+    read -r -p "  $q [y/N] " reply
+    [[ "$reply" =~ ^[Yy] ]]
+  else
+    return 1
+  fi
+}
 
 # Back up a path (file or dir) into the timestamped backup root, preserving structure.
 backup() {
@@ -54,19 +72,38 @@ say "vault   ->  $BRAIN_DIR"
 say "backups ->  $BACKUP_ROOT (only if something is replaced)"
 
 # --- 1. global config: ~/.claude -------------------------------------------
-hdr "1/3  Installing Claude Code config"
+hdr "1/4  Installing Claude Code config"
 install_file "$SRC/claude/CLAUDE.md"            "$CLAUDE_DIR/CLAUDE.md"
 install_file "$SRC/claude/statusline.py"        "$CLAUDE_DIR/statusline.py"
 install_file "$SRC/claude/hooks/route-check.js" "$CLAUDE_DIR/hooks/route-check.js"
 chmod +x "$CLAUDE_DIR/hooks/route-check.js" || true
 
+# Choose the settings variant. The plugin bundle enables THIRD-PARTY code
+# (everything-claude-code + Anthropic document-skills) that Claude Code will fetch
+# from their own GitHub marketplaces — opt-in, never silent.
+SETTINGS_SRC="$SRC/claude/settings.json"
+case "${CLAUDE_BRAIN_PLUGINS:-ask}" in
+  1) SETTINGS_SRC="$SRC/claude/settings.plugins.json" ;;
+  0) : ;;
+  *)
+    say "Optional: enable the plugin bundle (everything-claude-code workflows/agents +"
+    say "Anthropic document-skills)? Claude Code fetches these from their own GitHub"
+    say "repos on first run — review them first if unsure (docs/dependencies.md)."
+    if ask "Enable the plugin bundle?"; then
+      SETTINGS_SRC="$SRC/claude/settings.plugins.json"
+    else
+      say "skipped — enable later by merging claude/settings.plugins.json"
+    fi
+    ;;
+esac
+
 # settings.json: don't clobber an existing one — it may hold your own config.
 if [ -e "$CLAUDE_DIR/settings.json" ]; then
-  install_file "$SRC/claude/settings.json" "$CLAUDE_DIR/settings.json.claude-brain-new"
+  install_file "$SETTINGS_SRC" "$CLAUDE_DIR/settings.json.claude-brain-new"
   say "NOTE: you already have settings.json — installed ours as settings.json.claude-brain-new."
-  say "      Merge the 'hooks' + 'statusLine' blocks into your settings.json by hand."
+  say "      Merge the 'hooks' + 'statusLine' (and any plugin) blocks by hand."
 else
-  install_file "$SRC/claude/settings.json" "$CLAUDE_DIR/settings.json"
+  install_file "$SETTINGS_SRC" "$CLAUDE_DIR/settings.json"
 fi
 
 # settings.local.json: only seed if absent (it's per-machine + gitignored).
@@ -77,7 +114,7 @@ else
 fi
 
 # --- 2. the vault: ~/brain --------------------------------------------------
-hdr "2/3  Installing the brain vault"
+hdr "2/4  Installing the brain vault"
 if [ ! -d "$BRAIN_DIR" ]; then
   say "no vault found — installing the full starter vault"
   mkdir -p "$BRAIN_DIR"
@@ -106,10 +143,35 @@ else
   say "left projects/ decisions/ debug/ knowledge/ daily/ and existing CLAUDE.md/MEMORY.md as-is"
 fi
 
-# --- 3. done ----------------------------------------------------------------
-hdr "3/3  Done"
+# --- 3. optional: GSD project workflow ---------------------------------------
+hdr "3/4  Optional: GSD project workflow"
+GSD_WANTED=0
+case "${CLAUDE_BRAIN_GSD:-ask}" in
+  1) GSD_WANTED=1 ;;
+  0) say "skipped (CLAUDE_BRAIN_GSD=0)" ;;
+  *)
+    say "GSD (get-shit-done) adds a structured plan -> execute -> verify project workflow"
+    say "(/gsd-new-project, /gsd-plan-phase, /gsd-execute-phase, ...). It is a third-party"
+    say "npm package installed via npx — review it first if unsure (docs/dependencies.md)."
+    if ask "Install GSD now (npx get-shit-done-cc)?"; then GSD_WANTED=1; else say "skipped — install later with: npx get-shit-done-cc"; fi
+    ;;
+esac
+if [ "$GSD_WANTED" = 1 ]; then
+  if command -v npx >/dev/null 2>&1; then
+    if npx --yes get-shit-done-cc; then
+      say "GSD installed"
+    else
+      say "GSD install failed — run 'npx get-shit-done-cc' manually later (non-fatal)"
+    fi
+  else
+    say "npx not found — install Node.js, then run: npx get-shit-done-cc"
+  fi
+fi
+
+# --- 4. done ----------------------------------------------------------------
+hdr "4/4  Done"
 say "Next steps:"
-say "  1. (Optional) install the plugins in docs/dependencies.md via /plugin"
+say "  1. (Optional) more plugins + details: docs/dependencies.md (/plugin in Claude Code)"
 say "  2. (Optional) add an MCP server from mcp/ (e.g. Exa web search)"
 say "  3. If you had an existing settings.json, merge in the hooks/statusLine blocks"
 say "  4. Start a session and run /brain"

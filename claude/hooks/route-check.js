@@ -3,8 +3,10 @@
 // before it starts, instead of defaulting to "just start typing code".
 // Skips slash commands (you already routed) and very short prompts.
 //
-// This is intentionally tool-agnostic. If you install a planning/execution
-// plugin (see docs/dependencies.md), extend the list below to name its commands.
+// Paths 1–2 reference optional plugins (GSD, everything-claude-code — see
+// docs/dependencies.md). The hook is harmless without them: it's advisory
+// prompt text, and Claude falls through to the paths that exist. Trim or
+// extend the list to match what you actually have installed.
 let d = '';
 process.stdin.on('data', c => (d += c));
 process.stdin.on('end', () => {
@@ -15,11 +17,12 @@ process.stdin.on('end', () => {
 
   const ctx = [
     'Routing check (silent, one beat before acting): decide the best execution path for this request, then commit to it.',
-    '1. Structured build/plan/execute/review work -> plan first, then implement in small, verified steps (write a test or a check before the code where it helps).',
-    '2. Knowledge capture (a decision made, a bug solved, a doc-worthy fact, session start/end) -> write it into the brain vault (/brain, /checkpoint, /log-bug, /decision, /doc).',
-    '3. Research or multi-file questions -> fan out with subagents and bring back only the conclusion, not the raw file dumps.',
-    '4. None of the above -> just answer or do it directly. Trivial or conversational requests never need a workflow.',
-    'Pick at most one path. Do not narrate this check; mention it only if you invoke a workflow, and then in one line.'
+    '1. Structured project work (build/plan/execute/review a feature or phase) -> GSD skills (/gsd-plan-phase, /gsd-execute-phase, /gsd-quick, /gsd-debug, ...) if installed.',
+    '2. Coding discipline -> everything-claude-code workflows if installed: /tdd (test-first feature), /plan (design before code), /code-review, /e2e; or its agents (planner, architect, code-reviewer, security-reviewer, tdd-guide).',
+    '3. Knowledge capture (decision made, bug solved, doc-worthy fact, session start/end) -> brain vault skills (/brain, /checkpoint, /log-bug, /decision) per ~/brain/CLAUDE.md.',
+    '4. Research or multi-file questions -> subagents that bring back only the conclusion; deep topics -> a research workflow.',
+    '5. None of the above -> just answer or do it directly. Trivial or conversational requests never need a workflow.',
+    'If a numbered path names a tool that is not installed, skip that path. Pick at most one. Do not narrate this check; only mention it if you invoke a workflow, and say which one and why in one line.'
   ].join('\n');
 
   console.log(JSON.stringify({

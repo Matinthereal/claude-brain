@@ -1,0 +1,43 @@
+{
+  "//": "OPT-IN variant of settings.json that additionally enables the third-party plugin bundle (everything-claude-code workflows/agents + Anthropic document-skills). Claude Code fetches these from their own GitHub marketplaces on first run — review those repos before opting in; you are trusting their code. install.sh offers this variant interactively.",
+  "permissions": {
+    "defaultMode": "default"
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/route-check.js\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "python3 \"$HOME/.claude/statusline.py\""
+  },
+  "enabledPlugins": {
+    "document-skills@anthropic-agent-skills": true,
+    "everything-claude-code@everything-claude-code": true
+  },
+  "extraKnownMarketplaces": {
+    "anthropic-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/skills"
+      }
+    },
+    "everything-claude-code": {
+      "source": {
+        "source": "github",
+        "repo": "worldflowai/everything-claude-code"
+      }
+    }
+  },
+  "effortLevel": "medium",
+  "theme": "dark"
+}

@@ -51,7 +51,17 @@ check "user MEMORY.md untouched"       grep -q "MY MEMORY" "$SANDBOX/t3/brain/ME
 check "system skills still installed"  test -f "$SANDBOX/t3/brain/.claude/skills/checkpoint/SKILL.md"
 check "example notes NOT injected"     test ! -f "$SANDBOX/t3/brain/projects/example-webapp.md"
 
-echo "== 4. uninstall =="
+echo "== 4. opt-in extras =="
+check "non-interactive default: plugins NOT enabled" \
+  bash -c "! grep -q enabledPlugins '$SANDBOX/t1/.claude/settings.json'"
+CLAUDE_DIR="$SANDBOX/t4/.claude" BRAIN_DIR="$SANDBOX/t4/brain" BACKUP_BASE="$SANDBOX/t4/backups" \
+  HOME="$SANDBOX/t4" CLAUDE_BRAIN_PLUGINS=1 CLAUDE_BRAIN_GSD=0 bash "$SRC/install.sh" >/dev/null
+check "CLAUDE_BRAIN_PLUGINS=1: plugin bundle enabled" \
+  grep -q enabledPlugins "$SANDBOX/t4/.claude/settings.json"
+check "plugin settings variant is valid JSON" \
+  python3 -m json.tool "$SANDBOX/t4/.claude/settings.json"
+
+echo "== 5. uninstall =="
 CLAUDE_DIR="$SANDBOX/t1/.claude" HOME="$SANDBOX/t1" bash "$SRC/uninstall.sh" >/dev/null
 check "hook removed"                   test ! -e "$SANDBOX/t1/.claude/hooks/route-check.js"
 check "parked settings removed"        test ! -e "$SANDBOX/t1/.claude/settings.json.claude-brain-new"
