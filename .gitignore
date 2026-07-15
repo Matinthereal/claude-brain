@@ -1,0 +1,18 @@
+# Local, per-machine, or sensitive — never commit
+settings.local.json
+*.local.json
+.credentials.json
+.env
+*.log
+
+# OS / editor cruft
+.DS_Store
+.obsidian/
+
+# Installer backups (created at install time in the user's home, not here — belt & braces)
+*.bak
+backup-*/
+
+# Python bytecode
+__pycache__/
+*.pyc

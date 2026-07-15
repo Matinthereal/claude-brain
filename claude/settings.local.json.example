@@ -1,0 +1,15 @@
+{
+  "//": "Rename to settings.local.json. Per-machine permission allowlist — safe, read-only commands you never want to be re-prompted for. Add your own; these are examples.",
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:github.com)",
+      "Bash(git --version)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(docker --version)",
+      "Bash(docker compose *)",
+      "Bash(podman --version)"
+    ]
+  }
+}

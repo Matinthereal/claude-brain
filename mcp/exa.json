@@ -1,0 +1,9 @@
+{
+  "//": "Optional MCP server for web search + fetch (used by research workflows). Merge this into your ~/.claude.json 'mcpServers' block, or add via `claude mcp add`. Exa's hosted endpoint needs no key for basic use; if your account requires one, append it per Exa's docs. Replace the placeholder if you self-host.",
+  "mcpServers": {
+    "exa": {
+      "type": "http",
+      "url": "https://mcp.exa.ai/mcp"
+    }
+  }
+}

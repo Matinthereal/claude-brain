@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Syntax-check shell scripts
+        run: bash -n install.sh uninstall.sh tests/test-install.sh
+
+      - name: ShellCheck
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          shellcheck -S warning install.sh uninstall.sh tests/test-install.sh
+
+      - name: Syntax-check Python
+        run: |
+          python3 -m py_compile brain/scripts/vault-check.py claude/statusline.py
+
+      - name: Syntax-check Node hook
+        run: node --check claude/hooks/route-check.js
+
+      - name: Validate JSON
+        run: |
+          for f in claude/settings.json claude/settings.local.json.example mcp/exa.json; do
+            python3 -m json.tool "$f" >/dev/null && echo "ok: $f"
+          done
+
+      - name: Installer test suite
+        run: |
+          git config --global user.name ci
+          git config --global user.email ci@example.com
+          ./tests/test-install.sh
+
+      - name: Vault linter passes on the starter vault
+        run: |
+          T=$(mktemp -d)
+          CLAUDE_DIR="$T/.claude" BRAIN_DIR="$T/brain" BACKUP_BASE="$T/backups" ./install.sh
+          BRAIN_VAULT="$T/brain" python3 brain/scripts/vault-check.py

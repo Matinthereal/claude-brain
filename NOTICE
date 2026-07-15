@@ -1,0 +1,12 @@
+claude-brain
+Copyright 2026 Matinthereal
+
+This product includes original configuration, skills, hooks, and documentation
+for Claude Code, licensed under the Apache License, Version 2.0.
+
+Claude Code is a product of Anthropic. This project is an independent, unofficial
+configuration and is not affiliated with or endorsed by Anthropic.
+
+Third-party plugins referenced in docs/dependencies.md (e.g. everything-claude-code,
+get-shit-done, document-skills, Cloudflare skills) are NOT distributed with this
+project; they are installed separately from their own sources under their own licenses.
